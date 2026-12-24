@@ -42,7 +42,7 @@ Helpers: `src/labels-pro.ts`, `src/muted-labels.ts`, mute UI in
 `src/MuteLabelsSettingsPanel.tsx`.
 
 **Graceful fallback:** Labels Pro is **not** required in `engines`
-(`bb >= 0.39`, `bbPluginSdk >= 0.4.8` for this plugin). If Labels Pro is
+(`bb >= 0.52.0`, `bbPluginSdk >= 0.6.255` for this plugin). If Labels Pro is
 missing or RPC fails, mute-by-label stays off / shows unavailable and thread /
 task alerts continue normally. An optional bulk assignment probe may be tried;
 when absent, Notifications Pro falls back to per-label `listThreadsByLabel`.
@@ -76,7 +76,7 @@ push** off removes this device’s subscription on the server.
 
 ## Install
 
-Requires `bb >= 0.39` and `bbPluginSdk >= 0.4.8`. Labels Pro is optional.
+Requires `bb >= 0.52.0` and `bbPluginSdk >= 0.6.255`. Labels Pro is optional.
 
 ```sh
 npm install
@@ -124,7 +124,7 @@ auto-tag → filter/hide → mark filtered read → muted notifications → head
 ## Layout
 
 - `server.ts` — settings, SQLite log + push subscriptions, VAPID, RPC, SW route
-- `app.tsx` — nav panel + settings sections
+- `app.tsx` — nav panel with unread badge + settings sections
 - `src/attention.ts` — thread attention helpers
 - `src/assigned-tasks.ts` — assigned-task helpers + Tasks deep link
 - `src/muted-labels.ts` — mute-list parse / match helpers
@@ -135,4 +135,3 @@ auto-tag → filter/hide → mark filtered read → muted notifications → head
 - `src/web-push-backend.ts` — subscription store + send/prune
 - `src/useNotificationEngine.ts` — edge watcher + badge sync (push hangs off `record`)
 - `src/NotificationCenter.tsx` — in-app center UI
-- `src/SidebarAccessory.tsx` — unread count on the nav row

@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import type { PluginSidebarThread } from "@get-bb/plugin-sdk";
+import { thread as makeThread } from "./thread-fixture";
 import {
   closeThreadOsNotification,
   showAssignedTaskNotification,
@@ -7,40 +7,14 @@ import {
   syncAppBadge,
 } from "./desktop-alerts";
 
-function thread(
-  overrides: Partial<PluginSidebarThread> = {},
-): PluginSidebarThread {
-  return {
-    id: "thr_1",
-    projectId: "proj_1",
+function thread(overrides: Parameters<typeof makeThread>[0] = {}) {
+  return makeThread({
     title: "Hello",
-    titleFallback: null,
-    parentThreadId: null,
-    sectionId: null,
-    originKind: null,
-    originPluginId: null,
-    providerId: "codex",
-    hasPendingInteraction: false,
-    activity: {
-      workflows: 0,
-      backgroundAgents: 0,
-      backgroundCommands: 0,
-      planMode: 0,
-      goals: 0,
-    },
+    displayTitle: "Hello",
     indicator: "unread-success",
-    indicatorLabel: null,
     isUnread: true,
-    isPinned: false,
-    isArchived: false,
-    environment: null,
-    host: null,
-    createdAt: 100,
-    updatedAt: 100,
-    lastReadAt: 100,
-    latestAttentionAt: 100,
     ...overrides,
-  };
+  });
 }
 
 afterEach(() => {

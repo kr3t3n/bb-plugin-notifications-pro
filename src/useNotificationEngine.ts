@@ -7,7 +7,7 @@ import {
   useRpc,
   useSettings,
   experimental_useSidebarThreads as useSidebarThreads,
-  experimental_useSidebarThreadActions as useSidebarThreadActions,
+  useSdk,
 } from "@get-bb/plugin-sdk/app";
 import type { rpcContract } from "../server";
 import {
@@ -286,7 +286,7 @@ export function useNotificationEngine(): NotificationEngineState {
   const { threadId: activeThreadId } = useBbContext();
   const navigate = useBbNavigate();
   const { threads } = useSidebarThreads();
-  const threadActions = useSidebarThreadActions();
+  const { threads: threadActions } = useSdk();
   const settings = useSettings();
   const rpc = useRpc<typeof rpcContract>();
   const [attentionCount, setAttentionCount] = useState(0);
@@ -488,7 +488,7 @@ export function useNotificationEngine(): NotificationEngineState {
       osEnabled,
       mutedThreadIds,
       openThread: (threadId) => {
-        void threadActions.setRead(threadId, true).catch(() => undefined);
+        void threadActions.markRead({ threadId }).catch(() => undefined);
         navigate.toThread(threadId);
       },
       record: async (thread) => {
