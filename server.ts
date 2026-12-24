@@ -368,6 +368,12 @@ export default async function plugin(bb: BbPluginApi) {
       description: "Show the unread attention count on the app icon.",
       default: true,
     },
+    titleBadge: {
+      type: "boolean",
+      label: "Unread count in window title",
+      description: "Prefix the current browser tab or window title with the unread notification count.",
+      default: false,
+    },
     sourceThreads: {
       type: "boolean",
       label: "Threads needing attention",

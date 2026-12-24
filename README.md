@@ -19,6 +19,9 @@ integration with [Labels Pro](https://github.com/kr3t3n/bb-plugin-labels-pro).
 - **App / Dock badge** — unread notification count (same as the center) via
   `navigator.setAppBadge` (app icon / browser tab badge). Mark-all-read and
   dismiss clear it.
+- **Unread count in window title** (off by default) — prefix the current
+  tab or window title with the center count, e.g. `(3) Fix links`. The prefix
+  disappears at zero or when disabled. Independent of the app icon badge.
 - **Notification center** — nav panel at Notifications with unread history,
   mark-read, and dismiss. Unread rows sort above read rows; within each group
   newest trigger time first. Thread rows auto-dismiss when that thread leaves
@@ -106,6 +109,7 @@ bb plugin config notifications-pro set sourceThreads true
 bb plugin config notifications-pro set sourceAssignedTasks true
 bb plugin config notifications-pro set osNotifications true
 bb plugin config notifications-pro set appBadge true
+bb plugin config notifications-pro set titleBadge true
 bb plugin config notifications-pro set webPush true
 bb plugin config notifications-pro set mutedLabels "automation"
 ```
