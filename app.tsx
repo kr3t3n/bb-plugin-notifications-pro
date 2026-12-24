@@ -1,7 +1,7 @@
 // bb-plugin-notifications-pro — frontend entry.
 import { definePluginApp } from "@get-bb/plugin-sdk/app";
 import { NotificationCenter } from "./src/NotificationCenter";
-import { SidebarAccessory } from "./src/SidebarAccessory";
+import { useNotificationEngine } from "./src/useNotificationEngine";
 import { SettingsExtras } from "./src/SettingsExtras";
 import { PushSettingsPanel } from "./src/PushSettingsPanel";
 import { MuteLabelsSettingsPanel } from "./src/MuteLabelsSettingsPanel";
@@ -27,7 +27,12 @@ export default definePluginApp((app) => {
     icon: "./assets/icon.svg",
     path: "center",
     component: NotificationCenter,
-    experimental_sidebarAccessory: SidebarAccessory,
+    experimental_useBadge() {
+      const { badgeCount } = useNotificationEngine();
+      return badgeCount > 0
+        ? { count: badgeCount, label: `${badgeCount} unread notifications` }
+        : null;
+    },
   });
 
   app.slots.settingsSection({

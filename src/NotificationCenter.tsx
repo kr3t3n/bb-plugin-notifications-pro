@@ -4,7 +4,7 @@ import {
   useRealtime,
   useRpc,
   useSettings,
-  experimental_useSidebarThreadActions as useSidebarThreadActions,
+  useSdk,
   experimental_useSidebarThreads as useSidebarThreads,
 } from "@get-bb/plugin-sdk/app";
 import type { rpcContract, NotificationRow } from "../server";
@@ -40,13 +40,12 @@ function sourceLabel(source: NotificationRow["source"]): string {
 }
 
 export function NotificationCenter() {
-  // Keep the engine alive on compact viewports (sidebar accessory is hidden).
   const { mutedThreadIds, badgeCount } = useNotificationEngine();
 
   const rpc = useRpc<typeof rpcContract>();
   const navigate = useBbNavigate();
   const { threads } = useSidebarThreads();
-  const threadActions = useSidebarThreadActions();
+  const { threads: threadActions } = useSdk();
   const settings = useSettings();
   const [items, setItems] = useState<NotificationRow[]>([]);
   const [unreadCount, setUnreadCount] = useState(0);
@@ -124,7 +123,7 @@ export function NotificationCenter() {
    */
   const clearThreadAttention = async (targetId: string) => {
     closeThreadOsNotification(targetId);
-    await threadActions.setRead(targetId, true).catch(() => undefined);
+    await threadActions.markRead({ threadId: targetId }).catch(() => undefined);
   };
 
   const openItem = async (item: NotificationRow) => {

@@ -7,7 +7,7 @@ import {
   useRpc,
   useSettings,
   experimental_useSidebarThreads as useSidebarThreads,
-  experimental_useSidebarThreadActions as useSidebarThreadActions,
+  useSdk,
 } from "@get-bb/plugin-sdk/app";
 import type { rpcContract } from "../server";
 import {
@@ -34,6 +34,7 @@ import {
   showThreadResponseNotification,
   syncAppBadge,
 } from "./desktop-alerts";
+import { updateTitleBadge } from "./title-badge";
 import { threadIdIsMuted } from "./muted-labels";
 
 export type NotificationEngineState = {
@@ -50,6 +51,7 @@ let lastFingerprint: string | null = null;
 let previousAssignedIds: Set<string> | null = null;
 let lastAssignedFingerprint: string | null = null;
 let engineMounts = 0;
+let titleBadgeMounts = 0;
 
 /** Shared nav/Dock badge so accessory + center never diverge after a missed realtime. */
 let sharedBadgeCount = 0;
@@ -286,7 +288,7 @@ export function useNotificationEngine(): NotificationEngineState {
   const { threadId: activeThreadId } = useBbContext();
   const navigate = useBbNavigate();
   const { threads } = useSidebarThreads();
-  const threadActions = useSidebarThreadActions();
+  const { threads: threadActions } = useSdk();
   const settings = useSettings();
   const rpc = useRpc<typeof rpcContract>();
   const [attentionCount, setAttentionCount] = useState(0);
@@ -303,6 +305,7 @@ export function useNotificationEngine(): NotificationEngineState {
     (settings.values?.sourceAssignedTasks as boolean | undefined) ?? true;
   const osEnabled =
     (settings.values?.osNotifications as boolean | undefined) ?? true;
+  const titleBadgeEnabled = settings.values?.titleBadge === true;
   const badgeEnabled =
     (settings.values?.appBadge as boolean | undefined) ?? true;
 
@@ -316,6 +319,19 @@ export function useNotificationEngine(): NotificationEngineState {
       badgeListeners.delete(listener);
     };
   }, []);
+
+  useEffect(() => {
+    if (!titleBadgeEnabled) return;
+    titleBadgeMounts += 1;
+    badgeListeners.add(updateTitleBadge);
+    updateTitleBadge(sharedBadgeCount);
+    return () => {
+      if (--titleBadgeMounts === 0) {
+        badgeListeners.delete(updateTitleBadge);
+        updateTitleBadge(0);
+      }
+    };
+  }, [titleBadgeEnabled]);
 
   useEffect(() => {
     engineMounts += 1;
@@ -488,7 +504,7 @@ export function useNotificationEngine(): NotificationEngineState {
       osEnabled,
       mutedThreadIds,
       openThread: (threadId) => {
-        void threadActions.setRead(threadId, true).catch(() => undefined);
+        void threadActions.markRead({ threadId }).catch(() => undefined);
         navigate.toThread(threadId);
       },
       record: async (thread) => {
